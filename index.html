@@ -7,6 +7,7 @@
 <title>APOLLO AI</title>
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -17,6 +18,7 @@ body {
   flex-direction: column;
   align-items: center;
 }
+
 header {
   width: 100%;
   padding: 24px;
@@ -25,27 +27,32 @@ header {
   letter-spacing: 8px;
   color: #42d9ff;
 }
+
 .status {
   color: #65b9ce;
   font-size: 12px;
   letter-spacing: 3px;
   margin-top: 35px;
 }
+
 .core {
   width: 180px;
   height: 180px;
   margin: 35px;
   border: 2px solid #36cfff;
   border-radius: 50%;
-  box-shadow: 0 0 25px #087ca8, inset 0 0 30px #087ca8;
+  box-shadow: 0 0 25px #087ca8,
+              inset 0 0 30px #087ca8;
   display: grid;
   place-items: center;
 }
+
 .core span {
   font-size: 42px;
   color: #70eaff;
   text-shadow: 0 0 20px #36cfff;
 }
+
 .chat {
   width: min(90%, 600px);
   height: 280px;
@@ -55,15 +62,22 @@ header {
   overflow-y: auto;
   background: #081522;
 }
-.message { margin-bottom: 14px; line-height: 1.5; }
+
+.message {
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
 .apollo { color: #5bdcff; }
 .user { color: white; text-align: right; }
+
 .controls {
   width: min(90%, 600px);
   display: flex;
-  gap: 10px;
-  margin: 15px 0 30px;
+  gap: 8px;
+  margin: 15px 0;
 }
+
 input {
   flex: 1;
   min-width: 0;
@@ -73,55 +87,151 @@ input {
   padding: 14px;
   color: white;
 }
+
 button {
   background: #087da5;
   color: white;
   border: none;
   border-radius: 8px;
-  padding: 12px 17px;
+  padding: 12px 15px;
   cursor: pointer;
 }
+
 button:hover { background: #10a8d5; }
+
+#mic {
+  font-size: 18px;
+}
+
+#voiceStatus {
+  color: #65b9ce;
+  font-size: 12px;
+  margin-bottom: 25px;
+}
 </style>
 </head>
+
 <body>
+
 <header>APOLLO</header>
+
 <div class="status">PERSONAL AI SYSTEM</div>
+
 <div class="core"><span>✦</span></div>
+
 <div class="chat" id="chat">
   <div class="message apollo">
     APOLLO: Systems initialized. Awaiting input.
   </div>
 </div>
+
 <div class="controls">
   <input id="input" placeholder="Talk to Apollo...">
   <button onclick="sendMessage()">SEND</button>
+  <button id="mic" onclick="startListening()">🎙</button>
 </div>
+
+<div id="voiceStatus">VOICE SYSTEM READY</div>
+
 <script>
+
+function addMessage(text, type) {
+  const chat = document.getElementById("chat");
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voiceStatus").textContent =
+      "Speech output unavailable";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.rate = 1;
+  speech.pitch = 0.9;
+
+  window.speechSynthesis.speak(speech);
+}
+
 function sendMessage() {
   const input = document.getElementById("input");
-  const chat = document.getElementById("chat");
   const message = input.value.trim();
 
   if (!message) return;
 
-  const userMessage = document.createElement("div");
-  userMessage.className = "message user";
-  userMessage.textContent = "YOU: " + message;
-  chat.appendChild(userMessage);
+  addMessage("YOU: " + message, "user");
 
-  const reply = document.createElement("div");
-  reply.className = "message apollo";
-  reply.textContent = "APOLLO: I received your message. My intelligence module is not connected yet.";
-  chat.appendChild(reply);
+  const reply =
+    "I received your message. My intelligence module is not connected yet.";
+
+  addMessage("APOLLO: " + reply, "apollo");
+  speak(reply);
 
   input.value = "";
-  chat.scrollTop = chat.scrollHeight;
 }
 
-document.getElementById("input").addEventListener("keydown", function(event) {
+function startListening() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("voiceStatus").textContent =
+      "Speech recognition is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  document.getElementById("voiceStatus").textContent =
+    "LISTENING...";
+
+  recognition.onresult = function(event) {
+    const transcript =
+      event.results[0][0].transcript;
+
+    document.getElementById("input").value = transcript;
+    document.getElementById("voiceStatus").textContent =
+      "VOICE RECEIVED";
+
+    sendMessage();
+  };
+
+  recognition.onerror = function(event) {
+    document.getElementById("voiceStatus").textContent =
+      "VOICE ERROR: " + event.error;
+  };
+
+  recognition.onend = function() {
+    if (document.getElementById("voiceStatus").textContent ===
+        "LISTENING...") {
+      document.getElementById("voiceStatus").textContent =
+        "VOICE SYSTEM READY";
+    }
+  };
+
+  recognition.start();
+}
+
+document.getElementById("input")
+.addEventListener("keydown", function(event) {
   if (event.key === "Enter") sendMessage();
 });
+
 </script>
 </body>
 </html>
