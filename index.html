@@ -4,234 +4,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>APOLLO AI</title>
+<title>Apollo AI</title>
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   min-height: 100vh;
-  background: #050b14;
-  color: #d8f5ff;
+  background: #050b18;
+  color: #eaf6ff;
   font-family: Arial, sans-serif;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
+  padding: 20px;
 }
-
-header {
-  width: 100%;
-  padding: 24px;
-  text-align: center;
-  border-bottom: 1px solid #123b50;
-  letter-spacing: 8px;
-  color: #42d9ff;
+.app { width: 100%; max-width: 650px; text-align: center; }
+h1 { color: #39d9ff; letter-spacing: 8px; font-size: 38px; }
+.status { color: #7c9db8; margin-bottom: 25px; }
+.orb {
+  width: 110px; height: 110px; border-radius: 50%;
+  margin: 20px auto; border: 2px solid #39d9ff;
+  box-shadow: 0 0 25px #087da5, inset 0 0 25px #087da5;
+  display: grid; place-items: center; font-size: 35px;
 }
-
-.status {
-  color: #65b9ce;
-  font-size: 12px;
-  letter-spacing: 3px;
-  margin-top: 35px;
+#chat {
+  height: 300px; overflow-y: auto; text-align: left;
+  border: 1px solid #17415d; border-radius: 12px;
+  padding: 15px; background: #091426; margin: 20px 0;
 }
-
-.core {
-  width: 180px;
-  height: 180px;
-  margin: 35px;
-  border: 2px solid #36cfff;
-  border-radius: 50%;
-  box-shadow: 0 0 25px #087ca8,
-              inset 0 0 30px #087ca8;
-  display: grid;
-  place-items: center;
-}
-
-.core span {
-  font-size: 42px;
-  color: #70eaff;
-  text-shadow: 0 0 20px #36cfff;
-}
-
-.chat {
-  width: min(90%, 600px);
-  height: 280px;
-  border: 1px solid #16465d;
-  border-radius: 12px;
-  padding: 18px;
-  overflow-y: auto;
-  background: #081522;
-}
-
-.message {
-  margin-bottom: 14px;
-  line-height: 1.5;
-}
-
-.apollo { color: #5bdcff; }
-.user { color: white; text-align: right; }
-
-.controls {
-  width: min(90%, 600px);
-  display: flex;
-  gap: 8px;
-  margin: 15px 0;
-}
-
+.message { margin: 12px 0; line-height: 1.5; white-space: pre-wrap; }
+.user { color: #75dfff; }
+.apollo { color: #eaf6ff; }
+.controls { display: flex; gap: 8px; }
 input {
-  flex: 1;
-  min-width: 0;
-  background: #0b1c2b;
-  border: 1px solid #23617a;
-  border-radius: 8px;
-  padding: 14px;
-  color: white;
+  flex: 1; min-width: 0; padding: 14px;
+  border-radius: 8px; border: 1px solid #24617e;
+  background: #0b1b30; color: white; font-size: 16px;
 }
-
 button {
-  background: #087da5;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 12px 15px;
+  border: 0; border-radius: 8px; padding: 12px 16px;
+  background: #087da5; color: white; font-size: 16px;
   cursor: pointer;
 }
-
-button:hover { background: #10a8d5; }
-
-#mic {
-  font-size: 18px;
-}
-
-#voiceStatus {
-  color: #65b9ce;
-  font-size: 12px;
-  margin-bottom: 25px;
-}
+button:disabled { opacity: .5; cursor: wait; }
+#mic { margin-top: 12px; background: #17415d; }
 </style>
 </head>
-
 <body>
-
-<header>APOLLO</header>
-
-<div class="status">PERSONAL AI SYSTEM</div>
-
-<div class="core"><span>✦</span></div>
-
-<div class="chat" id="chat">
-  <div class="message apollo">
-    APOLLO: Systems initialized. Awaiting input.
+<div class="app">
+  <h1>APOLLO</h1>
+  <div class="status" id="status">AI SYSTEM CONNECTING</div>
+  <div class="orb">✦</div>
+  <div id="chat">
+    <div class="message apollo"><b>APOLLO:</b> Systems ready. How can I help?</div>
   </div>
+  <div class="controls">
+    <input id="message" placeholder="Talk to Apollo..." autocomplete="off">
+    <button id="send">Send</button>
+  </div>
+  <button id="mic">🎙 Speak to Apollo</button>
 </div>
-
-<div class="controls">
-  <input id="input" placeholder="Talk to Apollo...">
-  <button onclick="sendMessage()">SEND</button>
-  <button id="mic" onclick="startListening()">🎙</button>
-</div>
-
-<div id="voiceStatus">VOICE SYSTEM READY</div>
 
 <script>
+const API_URL = "https://apollo-wx7p.onrender.com/chat";
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+const mic = document.getElementById("mic");
+const statusText = document.getElementById("status");
 
-function addMessage(text, type) {
-  const chat = document.getElementById("chat");
-  const message = document.createElement("div");
-
-  message.className = "message " + type;
-  message.textContent = text;
-
-  chat.appendChild(message);
+function addMessage(who, text) {
+  const div = document.createElement("div");
+  div.className = "message " + who.toLowerCase();
+  const label = document.createElement("b");
+  label.textContent = who.toUpperCase() + ": ";
+  div.appendChild(label);
+  div.appendChild(document.createTextNode(text));
+  chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
 }
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    document.getElementById("voiceStatus").textContent =
-      "Speech output unavailable";
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.rate = 1;
-  speech.pitch = 0.9;
-
-  window.speechSynthesis.speak(speech);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1;
+  speechSynthesis.speak(utterance);
 }
 
-function sendMessage() {
-  const input = document.getElementById("input");
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  addMessage("YOU: " + message, "user");
-
-  const reply =
-    "I received your message. My intelligence module is not connected yet.";
-
-  addMessage("APOLLO: " + reply, "apollo");
-  speak(reply);
-
+async function sendMessage(message) {
+  if (!message.trim()) return;
+  addMessage("user", message);
   input.value = "";
+  send.disabled = true;
+  statusText.textContent = "APOLLO IS THINKING...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Server error");
+    if (!data.reply) throw new Error("Apollo returned an empty response");
+
+    addMessage("apollo", data.reply);
+    speak(data.reply);
+    statusText.textContent = "APOLLO ONLINE";
+  } catch (error) {
+    addMessage("apollo", "I couldn't connect to my AI brain. Please try again.");
+    statusText.textContent = "CONNECTION ERROR";
+    console.error(error);
+  } finally {
+    send.disabled = false;
+  }
 }
 
-function startListening() {
+send.addEventListener("click", () => sendMessage(input.value));
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage(input.value);
+});
 
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  if (!SpeechRecognition) {
-    document.getElementById("voiceStatus").textContent =
-      "Speech recognition is not supported in this browser.";
-    return;
-  }
-
+if (SpeechRecognition) {
   const recognition = new SpeechRecognition();
-
   recognition.lang = "en-US";
   recognition.continuous = false;
   recognition.interimResults = false;
 
-  document.getElementById("voiceStatus").textContent =
-    "LISTENING...";
-
-  recognition.onresult = function(event) {
-    const transcript =
-      event.results[0][0].transcript;
-
-    document.getElementById("input").value = transcript;
-    document.getElementById("voiceStatus").textContent =
-      "VOICE RECEIVED";
-
-    sendMessage();
-  };
-
-  recognition.onerror = function(event) {
-    document.getElementById("voiceStatus").textContent =
-      "VOICE ERROR: " + event.error;
-  };
-
-  recognition.onend = function() {
-    if (document.getElementById("voiceStatus").textContent ===
-        "LISTENING...") {
-      document.getElementById("voiceStatus").textContent =
-        "VOICE SYSTEM READY";
+  mic.addEventListener("click", () => {
+    try {
+      recognition.start();
+      statusText.textContent = "LISTENING...";
+    } catch (error) {
+      statusText.textContent = "MICROPHONE BUSY";
     }
+  });
+
+  recognition.onresult = event => {
+    const spokenText = event.results[0][0].transcript;
+    input.value = spokenText;
+    sendMessage(spokenText);
   };
 
-  recognition.start();
+  recognition.onerror = () => {
+    statusText.textContent = "MICROPHONE ERROR";
+  };
+
+  recognition.onend = () => {
+    if (statusText.textContent === "LISTENING...")
+      statusText.textContent = "APOLLO ONLINE";
+  };
+} else {
+  mic.disabled = true;
+  mic.textContent = "Voice input unavailable in this browser";
 }
 
-document.getElementById("input")
-.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
-});
-
+statusText.textContent = "APOLLO ONLINE";
 </script>
 </body>
 </html>
