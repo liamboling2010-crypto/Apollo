@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APOLLO AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050b14;
+  color: #d8f5ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+header {
+  width: 100%;
+  padding: 24px;
+  text-align: center;
+  border-bottom: 1px solid #123b50;
+  letter-spacing: 8px;
+  color: #42d9ff;
+}
+.status {
+  color: #65b9ce;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-top: 35px;
+}
+.core {
+  width: 180px;
+  height: 180px;
+  margin: 35px;
+  border: 2px solid #36cfff;
+  border-radius: 50%;
+  box-shadow: 0 0 25px #087ca8, inset 0 0 30px #087ca8;
+  display: grid;
+  place-items: center;
+}
+.core span {
+  font-size: 42px;
+  color: #70eaff;
+  text-shadow: 0 0 20px #36cfff;
+}
+.chat {
+  width: min(90%, 600px);
+  height: 280px;
+  border: 1px solid #16465d;
+  border-radius: 12px;
+  padding: 18px;
+  overflow-y: auto;
+  background: #081522;
+}
+.message { margin-bottom: 14px; line-height: 1.5; }
+.apollo { color: #5bdcff; }
+.user { color: white; text-align: right; }
+.controls {
+  width: min(90%, 600px);
+  display: flex;
+  gap: 10px;
+  margin: 15px 0 30px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  background: #0b1c2b;
+  border: 1px solid #23617a;
+  border-radius: 8px;
+  padding: 14px;
+  color: white;
+}
+button {
+  background: #087da5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 17px;
+  cursor: pointer;
+}
+button:hover { background: #10a8d5; }
+</style>
+</head>
+<body>
+<header>APOLLO</header>
+<div class="status">PERSONAL AI SYSTEM</div>
+<div class="core"><span>✦</span></div>
+<div class="chat" id="chat">
+  <div class="message apollo">
+    APOLLO: Systems initialized. Awaiting input.
+  </div>
+</div>
+<div class="controls">
+  <input id="input" placeholder="Talk to Apollo...">
+  <button onclick="sendMessage()">SEND</button>
+</div>
+<script>
+function sendMessage() {
+  const input = document.getElementById("input");
+  const chat = document.getElementById("chat");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "message user";
+  userMessage.textContent = "YOU: " + message;
+  chat.appendChild(userMessage);
+
+  const reply = document.createElement("div");
+  reply.className = "message apollo";
+  reply.textContent = "APOLLO: I received your message. My intelligence module is not connected yet.";
+  chat.appendChild(reply);
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("input").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+</script>
+</body>
+</html>
